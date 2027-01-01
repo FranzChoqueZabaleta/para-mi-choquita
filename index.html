@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Feliz 2027, mi amor</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="overflow-hidden select-none bg-[#090612]">
+  <canvas id="scene-canvas" class="block w-full h-full touch-none"></canvas>
+
+  <div id="intro-overlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center p-6 text-center cursor-pointer">
+    <p id="intro-title-el" class="title-glow text-2xl sm:text-4xl font-semibold mb-8 leading-snug">
+      Toca para recibir el<br />
+      <span class="text-4xl sm:text-6xl tracking-widest">2027</span>
+    </p>
+    <div class="pulse-heart mb-8">
+      <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M60 6L65 20L80 20L68 29L72 43L60 34L48 43L52 29L40 20L55 20L60 6Z" fill="url(#goldGrad)" />
+        <path d="M60 108C60 108 18 82 18 52C18 37 29 27 42 27C50 27 56 32 60 38C64 32 70 27 78 27C91 27 102 37 102 52C102 82 60 108 60 108Z" fill="url(#goldGrad)" stroke="#fff3c4" stroke-width="2" />
+        <defs>
+          <linearGradient id="goldGrad" x1="20" y1="10" x2="100" y2="110" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#fff4c4" />
+            <stop offset="0.45" stop-color="#ffd166" />
+            <stop offset="1" stop-color="#d97706" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+    <p id="intro-btn-el" class="text-xs sm:text-sm text-amber-200/75 tracking-widest uppercase">
+      Toca en cualquier parte para abrir ✨
+    </p>
+  </div>
+
+  <header class="fixed top-3 sm:top-6 left-0 right-0 z-20 flex flex-col items-center justify-center pointer-events-none px-3 sm:px-4 gap-1.5 sm:gap-2" style="padding-top: env(safe-area-inset-top);">
+    <div class="relative flex items-center justify-center gap-1 sm:gap-3 w-full max-w-4xl">
+      <span class="sparkle text-amber-300 text-xs sm:text-2xl shrink-0">✦</span>
+      <h1 id="main-title-el" class="title-glow text-[15px] xs:text-base sm:text-4xl md:text-5xl font-bold text-center leading-tight break-words max-w-[86vw]">
+        Feliz 2027, mi choquita hermosa
+      </h1>
+      <span class="sparkle sparkle-delay text-amber-200 text-xs sm:text-xl shrink-0">✦</span>
+    </div>
+
+    <div id="countdown-container" class="countdown-pill rounded-full px-3.5 py-1 sm:px-5 sm:py-2 flex items-center gap-2 sm:gap-4 text-center">
+      <div class="flex flex-col leading-none">
+        <span id="cd-days" class="text-xs sm:text-lg font-bold text-amber-200 tabular-nums">00</span>
+        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-amber-100/60 mt-0.5">Días</span>
+      </div>
+      <span class="text-amber-300/60 text-xs sm:text-sm -mt-1.5">:</span>
+      <div class="flex flex-col leading-none">
+        <span id="cd-hours" class="text-xs sm:text-lg font-bold text-amber-200 tabular-nums">00</span>
+        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-amber-100/60 mt-0.5">Horas</span>
+      </div>
+      <span class="text-amber-300/60 text-xs sm:text-sm -mt-1.5">:</span>
+      <div class="flex flex-col leading-none">
+        <span id="cd-mins" class="text-xs sm:text-lg font-bold text-amber-200 tabular-nums">00</span>
+        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-amber-100/60 mt-0.5">Min</span>
+      </div>
+      <span class="text-amber-300/60 text-xs sm:text-sm -mt-1.5">:</span>
+      <div class="flex flex-col leading-none">
+        <span id="cd-secs" class="text-xs sm:text-lg font-bold text-amber-200 tabular-nums">00</span>
+        <span class="text-[8px] sm:text-[10px] uppercase tracking-wider text-amber-100/60 mt-0.5">Seg</span>
+      </div>
+    </div>
+
+    <div id="hint-toast" class="text-[10px] sm:text-xs text-amber-100/65 tracking-wider text-center whitespace-nowrap transition-opacity duration-500 mt-0.5">
+      Arrastra para girar • Toca una foto
+    </div>
+  </header>
+
+  <div class="fixed left-3 sm:bottom-6 sm:left-6 z-30 flex items-center gap-2" style="bottom: calc(0.85rem + env(safe-area-inset-bottom));">
+    <button id="toggle-shape-btn" class="pill-btn rounded-full px-3 py-2 text-xs sm:text-sm text-amber-100 flex items-center gap-1.5" title="Cambiar entre Corazón y 2027">
+      <span id="shape-icon">❤️</span>
+      <span id="shape-label" class="hidden sm:inline">2027</span>
+    </button>
+    <button id="toggle-rotate-btn" class="pill-btn rounded-full p-2 text-xs sm:text-sm text-amber-100" title="Pausar o reanudar giro">
+      <span id="rotate-icon">⏸</span>
+    </button>
+    <button id="toggle-music-btn" class="pill-btn rounded-full px-3 py-2 text-xs sm:text-sm text-amber-100 flex items-center gap-1.5" title="Activar o silenciar música">
+      <span id="music-icon">🔊</span>
+      <span id="music-label" class="hidden sm:inline">Música</span>
+    </button>
+  </div>
+
+  <button id="open-letter-btn" aria-label="Abrir carta" class="gold-btn fixed right-3 sm:bottom-6 sm:right-6 z-30 w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center text-amber-100" style="bottom: calc(0.85rem + env(safe-area-inset-bottom));">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="4" width="20" height="16" rx="3" />
+      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+    </svg>
+  </button>
+
+  <div id="photo-modal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-6 opacity-0">
+    <div class="relative max-w-md w-full flex flex-col items-center">
+      <button id="close-photo-modal" aria-label="Cerrar foto" class="gold-btn absolute -top-3 -right-2 sm:-right-3 w-9 h-9 rounded-full text-amber-100 flex items-center justify-center text-lg z-10">
+        ✕
+      </button>
+      <div class="photo-lightbox-frame rounded-2xl overflow-hidden bg-black/70 w-full aspect-square flex items-center justify-center">
+        <img id="modal-photo-img" src="" alt="Recuerdo" class="w-full h-full object-cover" />
+      </div>
+      <p id="modal-photo-caption" class="mt-4 text-center text-sm sm:text-base text-amber-100 font-medium px-3"></p>
+    </div>
+  </div>
+
+  <div id="letter-modal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-6 opacity-0">
+    <div class="letter-card relative rounded-3xl p-6 sm:p-8 max-w-md w-full max-h-[85vh] overflow-y-auto text-center">
+      <button id="close-letter-modal" aria-label="Cerrar carta" class="gold-btn absolute top-3.5 right-3.5 w-8 h-8 rounded-full text-amber-100 flex items-center justify-center text-sm">
+        ✕
+      </button>
+      <div class="text-3xl mb-2">💌</div>
+      <h2 id="letter-title-el" class="title-glow text-2xl sm:text-3xl font-bold mb-4">Para ti, mi amor</h2>
+      <div id="letter-body-el" class="text-amber-50/90 text-sm sm:text-base leading-relaxed space-y-3 text-left sm:text-center"></div>
+      <div id="letter-sign-el" class="mt-6 pt-4 border-t border-amber-200/20 text-xs text-amber-200/70 tracking-wider uppercase">
+        Con todo mi amor • 2027
+      </div>
+    </div>
+  </div>
+
+  <div id="celebration-modal" class="modal-backdrop fixed inset-0 z-40 hidden items-center justify-center p-4 sm:p-6 opacity-0">
+    <div class="celebration-card letter-card relative rounded-3xl p-7 sm:p-9 max-w-lg w-full text-center">
+      <div class="text-4xl sm:text-5xl mb-3">🎆✨💖</div>
+      <h2 id="celeb-title-el" class="title-glow text-3xl sm:text-4xl font-bold mb-2">¡Feliz Año Nuevo 2027, mi amor!</h2>
+      <p id="celeb-subtitle-el" class="text-amber-300 text-sm sm:text-base font-medium tracking-wide mb-4">Llegó el momento más esperado ✨</p>
+      <p id="celeb-message-el" class="text-amber-50/90 text-sm sm:text-base leading-relaxed mb-6">
+        Que este 2027 nos regale mil razones más para sonreír, abrazarnos fuerte y seguir cumpliendo sueños juntos. Gracias por ser mi persona favorita en todo el universo.
+      </p>
+      <button id="close-celebration-btn" class="gold-btn rounded-full px-6 py-2.5 text-sm font-semibold text-amber-100">
+        Seguir explorando nuestra galaxia ✨
+      </button>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="audio.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
